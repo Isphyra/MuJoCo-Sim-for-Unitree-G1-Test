@@ -78,22 +78,40 @@ class UnitreeG1SimulationEnvironment:
         self.sim.close()
 
 
-def make_env(n_envs=1,use_async_envs: bool = False, **kwargs):
+def make_env(n_envs=1, use_async_envs: bool = False, **kwargs):
     """
     Required entrypoint for EnvHub.
-    Returns an environment instance.
+    Returns an environment instance with running simulator.
     """
     sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    
+    # Start simulator in background thread so it renders
+    import threading
+    
+    def run_simulator():
+        try:
+            print("Starting Unitree G1 Simulator in background thread...")
+            SimulatorFactory.start_simulator(
+                sim_env.sim,
+                as_thread=False,
+                enable_image_publish=False,
+                camera_port=5555,
+            )
+        except Exception as e:
+            print(f"Simulator thread error: {e}")
+    
+    sim_thread = threading.Thread(target=run_simulator, daemon=True)
+    sim_thread.start()
+    
+    # Give thread time to start up
+    import time
+    time.sleep(0.5)
+    
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
             self.sim_env = sim_env
-            import threading
-            self.sim_thread = threading.Thread(
-                target=lambda: sim_env.run(publish_images=False), 
-                daemon=True
-            )
-            self.sim_thread.start()
+            self.sim_thread = sim_thread
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
 
@@ -103,5 +121,8 @@ def make_env(n_envs=1,use_async_envs: bool = False, **kwargs):
 
         def step(self, action):
             return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
+        
+        def close(self):
+            self.sim_env.close()
 
     return DummyEnv()
