@@ -27,13 +27,13 @@ class UnitreeG1SimulationEnvironment:
         # init DDS/communication
         init_channel(config=self.config)
 
-        # create simulator
+        # create simulator (initially without cameras to avoid OpenGL conflicts)
         self.sim = SimulatorFactory.create_simulator(
             config=self.config,
             env_name="default",
-            onscreen=self.config.get("ENABLE_ONSCREEN", True),
-            offscreen=self.config.get("ENABLE_OFFSCREEN", False),
-            camera_configs={},   # populated by run() if needed
+            onscreen=False,  # Will be enabled later if needed without cameras
+            offscreen=False,
+            camera_configs={},   # populated by run() or make_env() if needed
         )
 
     def run(self, publish_images=False, camera_port=5555, cameras=None):
@@ -113,6 +113,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     
     # Recreate simulator with camera configs if needed
     if publish_images:
+        # Try to enable both onscreen and offscreen rendering
+        # Note: This may cause OpenGL conflicts on some systems
         sim_env.sim = SimulatorFactory.create_simulator(
             config=sim_env.config,
             env_name="default",
