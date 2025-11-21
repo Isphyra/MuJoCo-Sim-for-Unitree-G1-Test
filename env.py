@@ -76,17 +76,13 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         offscreen=enable_offscreen,
         camera_configs=camera_configs,
     )
-    
-    # Start simulator (blocking)
-    print("\nSimulator running. Press Ctrl+C to exit.")
-    if enable_offscreen and publish_images:
-        print(f"Camera images publishing on tcp://localhost:{camera_port}")
-    #SimulatorFactory.start_simulator(
-    #    sim,
-    #    as_thread=True,
-    #    enable_image_publish=publish_images,
-    #    camera_port=camera_port,
-    #)
+
+    SimulatorFactory.start_simulator(
+       sim,
+       as_thread=False,
+       enable_image_publish=publish_images,
+       camera_port=camera_port,
+    )
 
     class DummyEnv(gym.Env):
         def __init__(self):
