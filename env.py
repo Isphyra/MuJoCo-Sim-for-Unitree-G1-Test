@@ -88,6 +88,12 @@ def make_env(n_envs=1,use_async_envs: bool = False, **kwargs):
         def __init__(self):
             super().__init__()
             self.sim_env = sim_env
+            import threading
+            self.sim_thread = threading.Thread(
+                target=lambda: sim_env.run(publish_images=False), 
+                daemon=True
+            )
+            self.sim_thread.start()
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
 
