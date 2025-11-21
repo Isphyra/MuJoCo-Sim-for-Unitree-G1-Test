@@ -24,7 +24,6 @@ class UnitreeG1SimulationEnvironment:
             self.config = yaml.safe_load(f)
         # init DDS/communication
         init_channel(config=self.config)
-        self.run()
 
 
     def run(self, publish_images=True, camera_port=5555, cameras=None):
