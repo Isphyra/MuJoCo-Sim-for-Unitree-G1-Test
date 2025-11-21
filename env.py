@@ -66,10 +66,6 @@ class UnitreeG1SimulationEnvironment(gym.Env):
 
     def step(self, action):
         return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
-
-    # optional cleanup
-    def close(self):
-        self.sim.close()
         
 def make_env(n_envs=1, use_async_envs: bool = False, 
              publish_images=True, camera_port=5555, cameras=None, **kwargs):
