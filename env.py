@@ -108,4 +108,4 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         def step(self, action):
             return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
 
-    return DummyEnv(sim_env)
+    return DummyEnv()
