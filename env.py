@@ -79,7 +79,7 @@ class UnitreeG1SimulationEnvironment:
 
 
 def make_env(n_envs=1, use_async_envs: bool = False, 
-             publish_images=False, camera_port=5554, cameras=None, **kwargs):
+             publish_images=False, camera_port=5555, cameras=None, **kwargs):
     """
     Required entrypoint for EnvHub.
     Returns an environment instance with running simulator.
@@ -97,7 +97,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             camera_configs[cam_name] = {"height": 480, "width": 640}
     
     # Pass camera_configs to UnitreeG1SimulationEnvironment
-    sim_env = UnitreeG1SimulationEnvironment(camera_configs=camera_configs, **kwargs)
+    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
     
     # Start simulator in background thread so it renders
     import threading
@@ -109,7 +109,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
                 sim_env.sim,
                 as_thread=False,
                 enable_image_publish=True,
-                camera_port=5555,
+                camera_port=camera_port,
             )
         except Exception as e:
             print(f"Simulator thread error: {e}")
