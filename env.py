@@ -17,13 +17,19 @@ class UnitreeG1SimulationEnvironment:
     """
     Unitree G1 Simulation Environment for EnvHub.
     """
-    def __init__(self, publish_images=False, camera_port=5555, cameras=None):
+    def __init__(self, config_path=None):
         # Load config
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
         # init DDS/communication
         init_channel(config=self.config)
+
+
+    def run(self, publish_images=False, camera_port=5555, cameras=None):
+        """
+        Launches the simulator exactly like run_sim.py
+        """
         config = self.config
 
         # configure cameras for offscreen rendering
@@ -34,6 +40,7 @@ class UnitreeG1SimulationEnvironment:
             camera_list = cameras or ["head_camera"]
             for cam_name in camera_list:
                 camera_configs[cam_name] = {"height": 480, "width": 640}
+
         # re-create simulator with correct camera config
         self.sim = SimulatorFactory.create_simulator(
             config=config,
@@ -43,6 +50,20 @@ class UnitreeG1SimulationEnvironment:
             camera_configs=camera_configs,
         )
 
+        print("Starting Unitree G1 Simulator ...")
+
+        try:
+            SimulatorFactory.start_simulator(
+                self.sim,
+                as_thread=False,
+                enable_image_publish=publish_images,
+                camera_port=camera_port,
+            )
+        except KeyboardInterrupt:
+            print("\nShutting down simulator...")
+            self.sim.close()
+
+    # optional cleanup
     def close(self):
         self.sim.close()
         
@@ -69,31 +90,42 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     else:
         os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
-    sim_env = UnitreeG1SimulationEnvironment(publish_images=publish_images, 
-    camera_port=camera_port, cameras=cameras)
+    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    
+    # Configure cameras if publishing is enabled
+    camera_configs = {}
+    enable_offscreen = False
+    if publish_images:
+        camera_list = cameras or ["head_camera"]
+        for cam_name in camera_list:
+            camera_configs[cam_name] = {"height": 480, "width": 640}
+        enable_offscreen = True
+    
+    # Recreate simulator with camera configs if needed
+    if publish_images:
+        # Try to enable both onscreen and offscreen rendering
+        # Note: This may cause OpenGL conflicts on some systems
+        sim_env.sim = SimulatorFactory.create_simulator(
+            config=sim_env.config,
+            env_name="default",
+            onscreen=sim_env.config.get("ENABLE_ONSCREEN", True),
+            offscreen=enable_offscreen,
+            camera_configs=camera_configs,
+        )
+
+        SimulatorFactory.start_simulator(
+            sim_env.sim,
+            as_thread=False,
+            enable_image_publish=publish_images,
+            camera_port=camera_port,
+        )
 
     import time
     time.sleep(0.5)
     
-    # Start the simulator in a separate thread
-    import threading
-    sim_thread = threading.Thread(
-        target=SimulatorFactory.start_simulator,
-        args=(sim_env.sim,),
-        kwargs={
-            'as_thread': False,
-            'enable_image_publish': publish_images,
-            'camera_port': camera_port
-        },
-        daemon=True
-    )
-    sim_thread.start()
-    time.sleep(1.0)  # Give simulator time to initialize
-    
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
-            self.sim_env = sim_env
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
 
