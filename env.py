@@ -5,7 +5,8 @@ import gymnasium as gym
 from gymnasium import spaces
 import numpy as np
 from huggingface_hub import snapshot_download
-
+import os
+import signal
 snapshot_download("lerobot/unitree-g1-mujoco")
 
 
