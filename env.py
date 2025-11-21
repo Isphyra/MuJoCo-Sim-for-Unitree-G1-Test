@@ -46,22 +46,14 @@ class UnitreeG1SimulationEnvironment:
 
 
     def run(self, publish_images=False, camera_port=5555, cameras=None):
-        """
-        Launches the simulator exactly like run_sim.py
-        """
 
-        try:
-            SimulatorFactory.start_simulator(
-                self.sim,
-                as_thread=False,
-                enable_image_publish=publish_images,
-                camera_port=camera_port,
-            )
-        except KeyboardInterrupt:
-            print("\nShutting down simulator...")
-            self.sim.close()
-
-    # optional cleanup
+        SimulatorFactory.start_simulator(
+            self.sim,
+            as_thread=False,
+            enable_image_publish=publish_images,
+            camera_port=camera_port,
+        )
+        
     def close(self):
         self.sim.close()
         
