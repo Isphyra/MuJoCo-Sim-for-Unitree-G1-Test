@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import yaml
 from sim.simulator_factory import SimulatorFactory, init_channel
+snapshot_download(repo_id='lerobot/unitree-g1-mujoco', revision=None, cache_dir=None)
 
+from sim.simulator_factory import SimulatorFactory, init_channel
 def make_env(n_envs=1, use_async_envs: bool = False, 
              publish_images=True, camera_port=5555, cameras=None, **kwargs):
     # Use default values
