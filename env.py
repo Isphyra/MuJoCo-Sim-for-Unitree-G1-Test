@@ -83,10 +83,11 @@ def make_env(n_envs=1,use_async_envs: bool = False, **kwargs):
     Required entrypoint for EnvHub.
     Returns an environment instance.
     """
-    UnitreeG1SimulationEnvironment(**kwargs)
+    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
+            self.sim_env = sim_env
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
 
