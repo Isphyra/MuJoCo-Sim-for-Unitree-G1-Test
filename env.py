@@ -13,59 +13,22 @@ snapshot_download(repo_id='lerobot/unitree-g1-mujoco', revision=None, cache_dir=
 from sim.simulator_factory import SimulatorFactory, init_channel
 
 
-class UnitreeG1SimulationEnvironment(gym.Env):
+class UnitreeG1SimulationEnvironment:
     """
     Unitree G1 Simulation Environment for EnvHub.
     """
     def __init__(self, config_path=None):
         # Load config
-        self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
-        self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
+        # init DDS/communication
+        init_channel(config=self.config)
 
-    def run(self, publish_images=True, camera_port=5555, cameras=None):
-        """
-        Launches the simulator exactly like run_sim.py
-        """
-        config = self.config
 
-        # configure cameras for offscreen rendering
-        camera_configs = {}
-        enable_offscreen = publish_images or config.get("ENABLE_OFFSCREEN", False)
-
-        if enable_offscreen:
-            camera_list = cameras or ["head_camera"]
-            for cam_name in camera_list:
-                camera_configs[cam_name] = {"height": 480, "width": 640}
-    
-    # Initialize DDS channel
-        init_channel(config=config)
-        # re-create simulator with correct camera config
-        self.sim = SimulatorFactory.create_simulator(
-            config=config,
-            env_name="default",
-            onscreen=config.get("ENABLE_ONSCREEN", True),
-            offscreen=enable_offscreen,
-            camera_configs=camera_configs,
-        )
-
-        print("Starting Unitree G1 Simulator ...")
-
-        SimulatorFactory.start_simulator(
-            self.sim,
-            as_thread=False,
-            enable_image_publish=publish_images,
-            camera_port=camera_port,
-        )
-
-    def reset(self, seed=None, options=None):
-        super().reset(seed=seed)
-        return np.zeros(1, dtype=np.float32), {}
-
-    def step(self, action):
-        return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
+    # optional cleanup
+    def close(self):
+        self.sim.close()
         
 def make_env(n_envs=1, use_async_envs: bool = False, 
              publish_images=True, camera_port=5555, cameras=None, **kwargs):
@@ -89,5 +52,51 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             os.environ['PYTHONPATH'] = f"{hub_dir}:{os.environ['PYTHONPATH']}"
     else:
         os.environ['PYTHONPATH'] = hub_dir
-        
-    return UnitreeG1SimulationEnvironment(**kwargs)
+    # Create the simulation environment
+    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    
+    # Configure cameras if publishing is enabled
+    camera_configs = {}
+    enable_offscreen = False
+    if publish_images:
+        camera_list = cameras or ["head_camera"]
+        for cam_name in camera_list:
+            camera_configs[cam_name] = {"height": 480, "width": 640}
+        enable_offscreen = True
+    
+    # Recreate simulator with camera configs if needed
+    if publish_images:
+        # Try to enable both onscreen and offscreen rendering
+        # Note: This may cause OpenGL conflicts on some systems
+        sim_env.sim = SimulatorFactory.create_simulator(
+            config=sim_env.config,
+            env_name="default",
+            onscreen=sim_env.config.get("ENABLE_ONSCREEN", True),
+            offscreen=enable_offscreen,
+            camera_configs=camera_configs,
+        )
+
+        SimulatorFactory.start_simulator(
+            sim_env.sim,
+            as_thread=False,
+            enable_image_publish=publish_images,
+            camera_port=camera_port,
+        )
+
+    class DummyEnv(gym.Env):
+        def __init__(self):
+            super().__init__()
+            self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+            self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+
+        def reset(self, seed=None, options=None):
+            super().reset(seed=seed)
+            return np.zeros(1, dtype=np.float32), {}
+
+        def step(self, action):
+            return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
+
+        def run(self):
+            pass
+
+    return DummyEnv()
