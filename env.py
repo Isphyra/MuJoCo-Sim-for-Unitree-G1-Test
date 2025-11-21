@@ -1,0 +1,78 @@
+# env.py
+from pathlib import Path
+import yaml
+
+from sim.simulator_factory import SimulatorFactory, init_channel
+
+
+class UnitreeG1SimulationEnvironment:
+    """
+    Unitree G1 Simulation Environment for EnvHub.
+    """
+    def __init__(self, config_path=None):
+        if config_path is None:
+            config_path = Path(__file__).parent / "config.yaml"
+
+        with open(config_path, "r") as f:
+            self.config = yaml.safe_load(f)
+
+        # init DDS/communication
+        init_channel(config=self.config)
+
+        # create simulator
+        self.sim = SimulatorFactory.create_simulator(
+            config=self.config,
+            env_name="default",
+            onscreen=self.config.get("ENABLE_ONSCREEN", True),
+            offscreen=self.config.get("ENABLE_OFFSCREEN", False),
+            camera_configs={},   # populated by run() if needed
+        )
+
+    def run(self, publish_images=False, camera_port=5555, cameras=None):
+        """
+        Launches the simulator exactly like run_sim.py
+        """
+        config = self.config
+
+        # configure cameras for offscreen rendering
+        camera_configs = {}
+        enable_offscreen = publish_images or config.get("ENABLE_OFFSCREEN", False)
+
+        if enable_offscreen:
+            camera_list = cameras or ["head_camera"]
+            for cam_name in camera_list:
+                camera_configs[cam_name] = {"height": 480, "width": 640}
+
+        # re-create simulator with correct camera config
+        self.sim = SimulatorFactory.create_simulator(
+            config=config,
+            env_name="default",
+            onscreen=config.get("ENABLE_ONSCREEN", True),
+            offscreen=enable_offscreen,
+            camera_configs=camera_configs,
+        )
+
+        print("Starting Unitree G1 Simulator ...")
+
+        try:
+            SimulatorFactory.start_simulator(
+                self.sim,
+                as_thread=False,
+                enable_image_publish=publish_images,
+                camera_port=camera_port,
+            )
+        except KeyboardInterrupt:
+            print("\nShutting down simulator...")
+            self.sim.close()
+
+    # optional cleanup
+    def close(self):
+        self.sim.close()
+
+
+def make_env(**kwargs):
+    """
+    Required entrypoint for EnvHub.
+    Returns an environment instance.
+    """
+    return UnitreeG1SimulationEnvironment(**kwargs)
