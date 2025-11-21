@@ -55,6 +55,7 @@ def main():
         onscreen=config.get("ENABLE_ONSCREEN", True),
         offscreen=enable_offscreen,
         camera_configs=camera_configs,
+        enable_image_publish=publish_images,
     )
     
     # Start simulator (blocking)
