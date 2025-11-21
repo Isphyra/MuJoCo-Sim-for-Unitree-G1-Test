@@ -22,46 +22,11 @@ class UnitreeG1SimulationEnvironment:
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
-        # init DDS/communication
-        init_channel(config=self.config)
+
 
 
     def run(self, publish_images=False, camera_port=5555, cameras=None):
-        """
-        Launches the simulator exactly like run_sim.py
-        """
-        config = self.config
-
-        # configure cameras for offscreen rendering
-        camera_configs = {}
-        enable_offscreen = publish_images or config.get("ENABLE_OFFSCREEN", False)
-
-        if enable_offscreen:
-            camera_list = cameras or ["head_camera"]
-            for cam_name in camera_list:
-                camera_configs[cam_name] = {"height": 480, "width": 640}
-
-        # re-create simulator with correct camera config
-        self.sim = SimulatorFactory.create_simulator(
-            config=config,
-            env_name="default",
-            onscreen=config.get("ENABLE_ONSCREEN", True),
-            offscreen=enable_offscreen,
-            camera_configs=camera_configs,
-        )
-
-        print("Starting Unitree G1 Simulator ...")
-
-        try:
-            SimulatorFactory.start_simulator(
-                self.sim,
-                as_thread=False,
-                enable_image_publish=publish_images,
-                camera_port=camera_port,
-            )
-        except KeyboardInterrupt:
-            print("\nShutting down simulator...")
-            self.sim.close()
+        pass
 
     # optional cleanup
     def close(self):
