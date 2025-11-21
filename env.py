@@ -17,19 +17,13 @@ class UnitreeG1SimulationEnvironment:
     """
     Unitree G1 Simulation Environment for EnvHub.
     """
-    def __init__(self, config_path=None):
+    def __init__(self, publish_images=False, camera_port=5555, cameras=None):
         # Load config
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
         # init DDS/communication
         init_channel(config=self.config)
-
-
-    def run(self, publish_images=False, camera_port=5555, cameras=None):
-        """
-        Launches the simulator exactly like run_sim.py
-        """
         config = self.config
 
         # configure cameras for offscreen rendering
@@ -40,7 +34,6 @@ class UnitreeG1SimulationEnvironment:
             camera_list = cameras or ["head_camera"]
             for cam_name in camera_list:
                 camera_configs[cam_name] = {"height": 480, "width": 640}
-
         # re-create simulator with correct camera config
         self.sim = SimulatorFactory.create_simulator(
             config=config,
@@ -50,7 +43,12 @@ class UnitreeG1SimulationEnvironment:
             camera_configs=camera_configs,
         )
 
-        print("Starting Unitree G1 Simulator ...")
+
+
+    def run(self, publish_images=False, camera_port=5555, cameras=None):
+        """
+        Launches the simulator exactly like run_sim.py
+        """
 
         try:
             SimulatorFactory.start_simulator(
@@ -90,17 +88,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     else:
         os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
-    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
-    
-    # Configure cameras if publishing is enabled
-    camera_configs = {}
-    enable_offscreen = False
-    if publish_images:
-        camera_list = cameras or ["head_camera"]
-        for cam_name in camera_list:
-            camera_configs[cam_name] = {"height": 480, "width": 640}
-        enable_offscreen = True
-
+    sim_env = UnitreeG1SimulationEnvironment(publish_images=publish_images, 
+    camera_port=camera_port, cameras=cameras)
 
     import time
     time.sleep(0.5)
@@ -111,7 +100,6 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             self.sim_env = sim_env
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
-            self.sim_env.run(publish_images=publish_images, camera_port=camera_port, cameras=cameras)
 
         def reset(self, seed=None, options=None):
             super().reset(seed=seed)
