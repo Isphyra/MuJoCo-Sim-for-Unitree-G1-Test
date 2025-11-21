@@ -2,7 +2,7 @@
 """Standalone MuJoCo simulator for Unitree G1"""
 import sys
 from pathlib import Path
-
+from huggingface_hub import snapshot_download
 # Add sim module to path
 sys.path.insert(0, str(Path(__file__).parent))
 
