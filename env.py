@@ -22,8 +22,7 @@ class UnitreeG1SimulationEnvironment:
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
-        # init DDS/communication
-        init_channel(config=self.config)
+
 
 
     # optional cleanup
@@ -40,7 +39,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     import sys
     import os
     from pathlib import Path
-    
+            # init DDS/communication
+    init_channel(config=self.config)
     # Add Hub directory to PYTHONPATH so subprocess can find 'sim' module
     hub_dir = str(Path(__file__).parent)
     if hub_dir not in sys.path:
@@ -53,8 +53,10 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     else:
         os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
-    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
-    
+    config_path = Path(__file__).parent / "config.yaml"
+    with open(config_path) as f:
+        config = yaml.safe_load(f)
+
     # Configure cameras if publishing is enabled
     camera_configs = {}
     enable_offscreen = False
@@ -68,16 +70,16 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     if publish_images:
         # Try to enable both onscreen and offscreen rendering
         # Note: This may cause OpenGL conflicts on some systems
-        sim_env.sim = SimulatorFactory.create_simulator(
-            config=sim_env.config,
+        config.sim = SimulatorFactory.create_simulator(
+            config=config,
             env_name="default",
-            onscreen=sim_env.config.get("ENABLE_ONSCREEN", True),
+            onscreen=config.get("ENABLE_ONSCREEN", True),
             offscreen=enable_offscreen,
             camera_configs=camera_configs,
         )
 
         SimulatorFactory.start_simulator(
-            sim_env.sim,
+            config.sim,
             as_thread=False,
             enable_image_publish=publish_images,
             camera_port=camera_port,
