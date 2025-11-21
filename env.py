@@ -78,7 +78,7 @@ class UnitreeG1SimulationEnvironment:
         self.sim.close()
 
 def make_env(n_envs=1, use_async_envs: bool = False, 
-             publish_images=False, camera_port=5555, cameras=None, **kwargs):
+             publish_images=True, camera_port=5555, cameras=None, **kwargs):
     """
     Required entrypoint for EnvHub.
     Returns an environment instance with running simulator.
