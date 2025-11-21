@@ -64,7 +64,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     sim = SimulatorFactory.create_simulator(
         config=config,
         env_name="default",
-        onscreen=config.get("ENABLE_ONSCREEN", True),
+        onscreen=False,
         offscreen=True,
         camera_configs=camera_configs,
     )
