@@ -88,7 +88,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         except KeyboardInterrupt:
             print("\nShutting down simulator...")
             sim.close()
-
+    import time
+    time.sleep(1000000)
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
