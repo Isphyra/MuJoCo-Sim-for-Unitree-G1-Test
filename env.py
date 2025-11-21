@@ -91,9 +91,6 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
     sim_env = UnitreeG1SimulationEnvironment(**kwargs)
-
-    import time
-    time.sleep(0.5)
     
     class DummyEnv(gym.Env):
         def __init__(self, sim_env):
