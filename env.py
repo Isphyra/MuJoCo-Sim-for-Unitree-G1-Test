@@ -1,3 +1,17 @@
+# env.py
+
+
+from pathlib import Path
+import yaml
+from huggingface_hub import snapshot_download
+import os
+import gymnasium as gym
+from gymnasium import spaces
+import numpy as np
+snapshot_download(repo_id='lerobot/unitree-g1-mujoco', revision=None, cache_dir=None)
+
+from sim.simulator_factory import SimulatorFactory, init_channel
+
 #!/usr/bin/env python3
 """Standalone MuJoCo simulator for Unitree G1"""
 import sys
@@ -11,8 +25,27 @@ from sim.simulator_factory import SimulatorFactory, init_channel
 snapshot_download(repo_id='lerobot/unitree-g1-mujoco', revision=None, cache_dir=None)
 
 from sim.simulator_factory import SimulatorFactory, init_channel
-def make_env(n_envs=1, use_async_envs: bool = False, 
-             publish_images=True, camera_port=5555, cameras=None, **kwargs):
+def make_env(n_envs=1, use_async_envs: bool = False):
+    
+    class DummyEnv(gym.Env):
+        def __init__(self):
+            super().__init__()
+            self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+            self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+
+        def reset(self, seed=None, options=None):
+            super().reset(seed=seed)
+            return np.zeros(1, dtype=np.float32), {}
+
+        def step(self, action):
+            return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
+        
+        def close(self):
+            self.sim_env.close()
+
+    return DummyEnv()
+
+def run(publish_images=True, camera_port=5555, cameras=None, **kwargs):
     # Use default values
     publish_images = True
     camera_port = 5555
@@ -69,7 +102,3 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     except KeyboardInterrupt:
         print("\nShutting down simulator...")
         sim.close()
-
-if __name__ == "__main__":
-    main()
-
