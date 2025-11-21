@@ -42,14 +42,28 @@ def make_env(n_envs=1, use_async_envs=False, **kwargs):
         def close(self):
             pass
 
+
         def kill_sim(self):
-            if self.process.poll() is None:
-                print("killing simulator subprocess...")
-                self.process.terminate()
-                try:
-                    self.process.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    print("force killing simulator subprocess...")
-                    self.process.kill()
+            """manually kill the simulator process group (parent + children)."""
+            if self.process is None:
+                return
+    
+            try:
+                pgid = os.getpgid(self.process.pid)
+            except ProcessLookupError:
+                # process already gone
+                return
+    
+            print(f"killing simulator process group pgid={pgid} (pid={self.process.pid})...")
+            # send SIGTERM to the whole group
+            os.killpg(pgid, signal.SIGTERM)
+    
+            try:
+                self.process.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                print("force killing simulator process group...")
+                os.killpg(pgid, signal.SIGKILL)
+    
+            self.process = None
 
     return DummyEnv(proc)
