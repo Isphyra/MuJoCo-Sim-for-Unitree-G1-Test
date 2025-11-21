@@ -50,16 +50,12 @@ class UnitreeG1SimulationEnvironment:
 
         print("Starting Unitree G1 Simulator ...")
 
-        try:
-            SimulatorFactory.start_simulator(
-                self.sim,
-                as_thread=False,
-                enable_image_publish=publish_images,
-                camera_port=camera_port,
-            )
-        except KeyboardInterrupt:
-            print("\nShutting down simulator...")
-            self.sim.close()
+        SimulatorFactory.start_simulator(
+            self.sim,
+            as_thread=False,
+            enable_image_publish=publish_images,
+            camera_port=camera_port,
+        )
 
     # optional cleanup
     def close(self):
