@@ -96,7 +96,16 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     time.sleep(0.5)
     
     class DummyEnv(gym.Env):
-        def __init__(self, sim_env):
-            self.sim_env = sim_env
+        def __init__(self):
+            super().__init__()
+            self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+            self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+
+        def reset(self, seed=None, options=None):
+            super().reset(seed=seed)
+            return np.zeros(1, dtype=np.float32), {}
+
+        def step(self, action):
+            return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
 
     return DummyEnv(sim_env)
