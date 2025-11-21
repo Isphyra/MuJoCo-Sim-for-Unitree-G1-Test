@@ -77,13 +77,17 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             offscreen=enable_offscreen,
             camera_configs=camera_configs,
         )
-
-        SimulatorFactory.start_simulator(
-            sim,
-            as_thread=False,
-            enable_image_publish=publish_images,
-            camera_port=camera_port,
-        )
+ 
+        try:
+            SimulatorFactory.start_simulator(
+                sim,
+                as_thread=False,
+                enable_image_publish=publish_images,
+                camera_port=camera_port,
+            )
+        except KeyboardInterrupt:
+            print("\nShutting down simulator...")
+            sim.close()
 
     class DummyEnv(gym.Env):
         def __init__(self):
@@ -100,5 +104,5 @@ def make_env(n_envs=1, use_async_envs: bool = False,
 
         def run(self):
             pass
-
+        
     return DummyEnv()
