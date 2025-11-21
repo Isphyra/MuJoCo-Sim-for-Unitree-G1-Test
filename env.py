@@ -39,8 +39,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     import sys
     import os
     from pathlib import Path
-            # init DDS/communication
-    init_channel(config=self.config)
+
     # Add Hub directory to PYTHONPATH so subprocess can find 'sim' module
     hub_dir = str(Path(__file__).parent)
     if hub_dir not in sys.path:
@@ -56,7 +55,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     config_path = Path(__file__).parent / "config.yaml"
     with open(config_path) as f:
         config = yaml.safe_load(f)
-
+            # init DDS/communication
+    init_channel(config=config)
     # Configure cameras if publishing is enabled
     camera_configs = {}
     enable_offscreen = False
