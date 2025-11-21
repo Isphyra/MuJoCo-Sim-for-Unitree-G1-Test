@@ -25,7 +25,6 @@ class UnitreeG1SimulationEnvironment(gym.Env):
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
 
-
     def run(self, publish_images=True, camera_port=5555, cameras=None):
         """
         Launches the simulator exactly like run_sim.py
@@ -40,7 +39,9 @@ class UnitreeG1SimulationEnvironment(gym.Env):
             camera_list = cameras or ["head_camera"]
             for cam_name in camera_list:
                 camera_configs[cam_name] = {"height": 480, "width": 640}
-
+    
+    # Initialize DDS channel
+        init_channel(config=config)
         # re-create simulator with correct camera config
         self.sim = SimulatorFactory.create_simulator(
             config=config,
