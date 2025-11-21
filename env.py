@@ -76,18 +76,29 @@ class UnitreeG1SimulationEnvironment:
     # optional cleanup
     def close(self):
         self.sim.close()
-
+        
 def make_env(n_envs=1, use_async_envs: bool = False, 
-             publish_images=True, camera_port=5555, cameras=None, **kwargs):
+             publish_images=False, camera_port=5555, cameras=None, **kwargs):
     """
     Required entrypoint for EnvHub.
     Returns an environment instance with running simulator.
-    
-    Args:
-        publish_images: Enable ZMQ camera publishing
-        camera_port: ZMQ port for camera stream
-        cameras: List of camera names (default: ["head_camera"])
     """
+    # Fix module path for multiprocessing subprocess
+    import sys
+    import os
+    from pathlib import Path
+    
+    # Add Hub directory to PYTHONPATH so subprocess can find 'sim' module
+    hub_dir = str(Path(__file__).parent)
+    if hub_dir not in sys.path:
+        sys.path.insert(0, hub_dir)
+    
+    # Also set PYTHONPATH environment variable for spawned subprocess
+    if 'PYTHONPATH' in os.environ:
+        if hub_dir not in os.environ['PYTHONPATH']:
+            os.environ['PYTHONPATH'] = f"{hub_dir}:{os.environ['PYTHONPATH']}"
+    else:
+        os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
     sim_env = UnitreeG1SimulationEnvironment(**kwargs)
     
