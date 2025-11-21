@@ -76,14 +76,14 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         offscreen=enable_offscreen,
         camera_configs=camera_configs,
     )
+    
+    SimulatorFactory.start_simulator(
+       sim,
+       as_thread=True,
+       enable_image_publish=publish_images,
+       camera_port=camera_port,
+    )
 
-    sim.start_image_publish_subprocess(
-                        start_method="spawn",
-                        camera_port=5555,
-                    )
-    
-    sim.start()
-    
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
