@@ -87,9 +87,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             os.environ['PYTHONPATH'] = f"{hub_dir}:{os.environ['PYTHONPATH']}"
     else:
         os.environ['PYTHONPATH'] = hub_dir
-    # Create the simulation environment
-    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
-    
+
     class DummyEnv(gym.Env):
         def __init__(self, sim_env):
             super().__init__()
@@ -107,4 +105,4 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         def step(self, action):
             return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
 
-    return DummyEnv(sim_env=sim_env)
+    return DummyEnv(sim_env=UnitreeG1SimulationEnvironment(**kwargs))
