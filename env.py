@@ -78,12 +78,26 @@ class UnitreeG1SimulationEnvironment:
         self.sim.close()
 
 
-def make_env(n_envs=1, use_async_envs: bool = False, **kwargs):
+def make_env(n_envs=1, use_async_envs: bool = False, 
+             publish_images=False, camera_port=5554, cameras=None, **kwargs):
     """
     Required entrypoint for EnvHub.
     Returns an environment instance with running simulator.
+    
+    Args:
+        publish_images: Enable ZMQ camera publishing
+        camera_port: ZMQ port for camera stream
+        cameras: List of camera names (default: ["head_camera"])
     """
-    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    # Configure cameras if publishing is enabled
+    camera_configs = {}
+    if publish_images:
+        camera_list = cameras or ["head_camera"]
+        for cam_name in camera_list:
+            camera_configs[cam_name] = {"height": 480, "width": 640}
+    
+    # Pass camera_configs to UnitreeG1SimulationEnvironment
+    sim_env = UnitreeG1SimulationEnvironment(camera_configs=camera_configs, **kwargs)
     
     # Start simulator in background thread so it renders
     import threading
