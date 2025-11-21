@@ -70,7 +70,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     if publish_images:
         # Try to enable both onscreen and offscreen rendering
         # Note: This may cause OpenGL conflicts on some systems
-        config.sim = SimulatorFactory.create_simulator(
+        sim = SimulatorFactory.create_simulator(
             config=config,
             env_name="default",
             onscreen=config.get("ENABLE_ONSCREEN", True),
@@ -79,7 +79,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         )
 
         SimulatorFactory.start_simulator(
-            config.sim,
+            sim,
             as_thread=False,
             enable_image_publish=publish_images,
             camera_port=camera_port,
