@@ -19,6 +19,8 @@ class UnitreeG1SimulationEnvironment(gym.Env):
     """
     def __init__(self, config_path=None):
         # Load config
+        self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+        self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
         config_path = Path(__file__).parent / "config.yaml"
         with open(config_path) as f:
             self.config = yaml.safe_load(f)
