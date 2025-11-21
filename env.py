@@ -90,3 +90,5 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             os.environ['PYTHONPATH'] = f"{hub_dir}:{os.environ['PYTHONPATH']}"
     else:
         os.environ['PYTHONPATH'] = hub_dir
+        
+    return UnitreeG1SimulationEnvironment(**kwargs)
