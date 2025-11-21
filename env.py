@@ -39,9 +39,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     config_path = Path(__file__).parent / "config.yaml"
     with open(config_path) as f:
         config = yaml.safe_load(f)
-    
-    # Override config with command line args
-    enable_offscreen = args.publish_images or config.get("ENABLE_OFFSCREEN", False)
+
     
     print("="*60)
     print("🤖 Starting Unitree G1 MuJoCo Simulator")
@@ -52,11 +50,10 @@ def make_env(n_envs=1, use_async_envs: bool = False,
     
     # Configure cameras if requested
     camera_configs = {}
-    if enable_offscreen:
-        camera_list = args.cameras or ["head_camera"]
-        for cam_name in camera_list:
-            camera_configs[cam_name] = {"height": 480, "width": 640}
-        print(f"📷 Cameras: {', '.join(camera_list)} → ZMQ port {args.camera_port}")
+    camera_list = args.cameras or ["head_camera"]
+    for cam_name in camera_list:
+        camera_configs[cam_name] = {"height": 480, "width": 640}
+    print(f"📷 Cameras: {', '.join(camera_list)} → ZMQ port {args.camera_port}")
     
     print("="*60)
     
@@ -68,14 +65,11 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         config=config,
         env_name="default",
         onscreen=config.get("ENABLE_ONSCREEN", True),
-        offscreen=enable_offscreen,
+        offscreen=True,
         camera_configs=camera_configs,
     )
-    
-    # Start simulator (blocking)
-    print("\nSimulator running. Press Ctrl+C to exit.")
-    if enable_offscreen and args.publish_images:
-        print(f"Camera images publishing on tcp://localhost:{args.camera_port}")
+
+    print(f"Camera images publishing on tcp://localhost:{args.camera_port}")
     try:
         SimulatorFactory.start_simulator(
             sim,
