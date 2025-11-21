@@ -80,8 +80,8 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         SimulatorFactory.start_simulator(
             sim,
             as_thread=False,
-            enable_image_publish=args.publish_images,
-            camera_port=args.camera_port,
+            enable_image_publish=True,
+            camera_port=5555,
         )
     except KeyboardInterrupt:
         print("\nShutting down simulator...")
