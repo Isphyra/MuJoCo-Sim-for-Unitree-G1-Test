@@ -76,6 +76,10 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         offscreen=enable_offscreen,
         camera_configs=camera_configs,
     )
+    sim.start_image_publish_subprocess(
+                        start_method="spawn",
+                        camera_port=5555,
+                    )
     
 
     SimulatorFactory.start_simulator(
