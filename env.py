@@ -94,7 +94,7 @@ def make_env(n_envs=1, use_async_envs: bool = False, **kwargs):
             SimulatorFactory.start_simulator(
                 sim_env.sim,
                 as_thread=False,
-                enable_image_publish=False,
+                enable_image_publish=True,
                 camera_port=5555,
             )
         except Exception as e:
