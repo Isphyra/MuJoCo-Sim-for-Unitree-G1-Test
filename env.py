@@ -27,7 +27,7 @@ class UnitreeG1SimulationEnvironment:
         self.run()
 
 
-    def run(self, publish_images=False, camera_port=5555, cameras=None):
+    def run(self, publish_images=True, camera_port=5555, cameras=None):
         """
         Launches the simulator exactly like run_sim.py
         """
