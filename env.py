@@ -13,7 +13,7 @@ snapshot_download(repo_id='lerobot/unitree-g1-mujoco', revision=None, cache_dir=
 from sim.simulator_factory import SimulatorFactory, init_channel
 
 
-class UnitreeG1SimulationEnvironment:
+class UnitreeG1SimulationEnvironment(gym.Env):
     """
     Unitree G1 Simulation Environment for EnvHub.
     """
@@ -57,6 +57,13 @@ class UnitreeG1SimulationEnvironment:
             camera_port=camera_port,
         )
 
+    def reset(self, seed=None, options=None):
+        super().reset(seed=seed)
+        return np.zeros(1, dtype=np.float32), {}
+
+    def step(self, action):
+        return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
+
     # optional cleanup
     def close(self):
         self.sim.close()
@@ -83,22 +90,3 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             os.environ['PYTHONPATH'] = f"{hub_dir}:{os.environ['PYTHONPATH']}"
     else:
         os.environ['PYTHONPATH'] = hub_dir
-
-    class DummyEnv(gym.Env):
-        def __init__(self, sim_env):
-            super().__init__()
-            self.sim_env = sim_env
-            self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
-            self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
-
-        def run(self):
-            self.sim_env.run()
-
-        def reset(self, seed=None, options=None):
-            super().reset(seed=seed)
-            return np.zeros(1, dtype=np.float32), {}
-
-        def step(self, action):
-            return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
-
-    return DummyEnv(sim_env=UnitreeG1SimulationEnvironment(**kwargs))
