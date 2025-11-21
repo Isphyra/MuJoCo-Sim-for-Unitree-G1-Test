@@ -43,17 +43,6 @@ class UnitreeG1SimulationEnvironment:
             camera_configs=camera_configs,
         )
 
-
-
-    def run(self, publish_images=False, camera_port=5555, cameras=None):
-
-        SimulatorFactory.start_simulator(
-            self.sim,
-            as_thread=False,
-            enable_image_publish=publish_images,
-            camera_port=camera_port,
-        )
-        
     def close(self):
         self.sim.close()
         
