@@ -18,23 +18,13 @@ class UnitreeG1SimulationEnvironment:
     Unitree G1 Simulation Environment for EnvHub.
     """
     def __init__(self, config_path=None):
-        if config_path is None:
-            config_path = Path(__file__).parent / "config.yaml"
-
-        with open(config_path, "r") as f:
+        # Load config
+        config_path = Path(__file__).parent / "config.yaml"
+        with open(config_path) as f:
             self.config = yaml.safe_load(f)
-
         # init DDS/communication
         init_channel(config=self.config)
 
-        # create simulator (initially without cameras to avoid OpenGL conflicts)
-        self.sim = SimulatorFactory.create_simulator(
-            config=self.config,
-            env_name="default",
-            onscreen=False,  # Will be enabled later if needed without cameras
-            offscreen=False,
-            camera_configs={},   # populated by run() or make_env() if needed
-        )
 
     def run(self, publish_images=False, camera_port=5555, cameras=None):
         """
@@ -122,34 +112,20 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             offscreen=enable_offscreen,
             camera_configs=camera_configs,
         )
-    
-    # Start simulator in background thread so it renders
-    import threading
-    
-    def run_simulator():
-        try:
-            print("Starting Unitree G1 Simulator in background thread...")
-            SimulatorFactory.start_simulator(
-                sim_env.sim,
-                as_thread=False,
-                enable_image_publish=publish_images,  # ← Use the parameter
-                camera_port=camera_port,
-            )
-        except Exception as e:
-            print(f"Simulator thread error: {e}")
-    
-    sim_thread = threading.Thread(target=run_simulator, daemon=True)
-    sim_thread.start()
-    
-    # Give thread time to start up
+
+        SimulatorFactory.start_simulator(
+            sim_env.sim,
+            as_thread=False,
+            enable_image_publish=publish_images,
+            camera_port=camera_port,
+        )
+
     import time
     time.sleep(0.5)
     
     class DummyEnv(gym.Env):
         def __init__(self):
             super().__init__()
-            self.sim_env = sim_env
-            self.sim_thread = sim_thread
             self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
             self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
 
