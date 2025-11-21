@@ -77,7 +77,6 @@ class UnitreeG1SimulationEnvironment:
     def close(self):
         self.sim.close()
 
-
 def make_env(n_envs=1, use_async_envs: bool = False, 
              publish_images=False, camera_port=5555, cameras=None, **kwargs):
     """
@@ -89,15 +88,27 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         camera_port: ZMQ port for camera stream
         cameras: List of camera names (default: ["head_camera"])
     """
+    # Create the simulation environment
+    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    
     # Configure cameras if publishing is enabled
     camera_configs = {}
+    enable_offscreen = False
     if publish_images:
         camera_list = cameras or ["head_camera"]
         for cam_name in camera_list:
             camera_configs[cam_name] = {"height": 480, "width": 640}
+        enable_offscreen = True
     
-    # Pass camera_configs to UnitreeG1SimulationEnvironment
-    sim_env = UnitreeG1SimulationEnvironment(**kwargs)
+    # Recreate simulator with camera configs if needed
+    if publish_images:
+        sim_env.sim = SimulatorFactory.create_simulator(
+            config=sim_env.config,
+            env_name="default",
+            onscreen=sim_env.config.get("ENABLE_ONSCREEN", True),
+            offscreen=enable_offscreen,
+            camera_configs=camera_configs,
+        )
     
     # Start simulator in background thread so it renders
     import threading
@@ -108,7 +119,7 @@ def make_env(n_envs=1, use_async_envs: bool = False,
             SimulatorFactory.start_simulator(
                 sim_env.sim,
                 as_thread=False,
-                enable_image_publish=True,
+                enable_image_publish=publish_images,  # ← Use the parameter
                 camera_port=camera_port,
             )
         except Exception as e:
