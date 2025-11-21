@@ -24,6 +24,7 @@ class UnitreeG1SimulationEnvironment:
             self.config = yaml.safe_load(f)
         # init DDS/communication
         init_channel(config=self.config)
+        self.run()
 
 
     def run(self, publish_images=False, camera_port=5555, cameras=None):
@@ -91,32 +92,12 @@ def make_env(n_envs=1, use_async_envs: bool = False,
         os.environ['PYTHONPATH'] = hub_dir
     # Create the simulation environment
     sim_env = UnitreeG1SimulationEnvironment(**kwargs)
-    
-    # Configure cameras if publishing is enabled
-    camera_configs = {}
-    enable_offscreen = False
-    if publish_images:
-        camera_list = cameras or ["head_camera"]
-        for cam_name in camera_list:
-            camera_configs[cam_name] = {"height": 480, "width": 640}
-        enable_offscreen = True
-
 
     import time
     time.sleep(0.5)
     
     class DummyEnv(gym.Env):
-        def __init__(self):
-            super().__init__()
-            self.action_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
-            self.observation_space = spaces.Box(-1, 1, shape=(1,), dtype=np.float32)
+        def __init__(self, sim_env):
+            self.sim_env = sim_env
 
-        def reset(self, seed=None, options=None):
-            super().reset(seed=seed)
-            return np.zeros(1, dtype=np.float32), {}
-
-        def step(self, action):
-            return np.zeros(1, dtype=np.float32), 0.0, False, False, {}
-
-
-    return DummyEnv()
+    return DummyEnv(sim_env)
