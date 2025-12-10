@@ -1,6 +1,6 @@
 # Standalone MuJoCo Simulator for Unitree G1
 
-This is a standalone MuJoCo physics simulator for the Unitree G1 robot, inspire
+This is a standalone MuJoCo physics simulator for the Unitree G1 robot, adapted from gr00t_wbc
 
 ## Features
 
